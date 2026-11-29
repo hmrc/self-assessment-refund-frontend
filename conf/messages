@@ -33,6 +33,12 @@ how-you-will-get-your-refund.agent.title = How your client will get the refund
 how-you-will-get-your-refund.agent.message.1 = We will send the refund to the card used to pay your client’s last Self Assessment tax bill.
 how-you-will-get-your-refund.agent.message.2 = If we cannot do this, we need your client’s bank details as a backup.
 
+how-you-will-get-your-refund-ais.title = How you will get the refund
+how-you-will-get-your-refund-ais.message1 = Where possible, we send refunds back to the card you used to pay your self-assessment bill.
+how-you-will-get-your-refund-ais.message2 = Sometimes we cannot do this, for example if your card has expired or been cancelled.
+how-you-will-get-your-refund-ais.message3 = To make sure we can pay your refund, we'll ask you to choose your bank account. You'll sign in to your own bank to confirm it.
+how-you-will-get-your-refund-ais.message4 = To keep refunds secure, the account must be in your own name.
+
 weNeedBankDetails.individual.title = We need your bank details
 weNeedBankDetails.individual.message = To get a refund, you need to enter your own or your agent’s bank details.
 

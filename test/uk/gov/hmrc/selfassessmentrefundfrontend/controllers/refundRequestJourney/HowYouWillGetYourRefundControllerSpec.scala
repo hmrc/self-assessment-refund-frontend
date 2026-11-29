@@ -18,11 +18,16 @@ package uk.gov.hmrc.selfassessmentrefundfrontend.controllers.refundRequestJourne
 
 import com.github.tomakehurst.wiremock.stubbing.StubMapping
 import play.api.http.Status
+import play.api.mvc.Result
+import play.api.test.FakeRequest
 import play.api.test.Helpers._
 import support.ItSpec
 import uk.gov.hmrc.selfassessmentrefundfrontend.model.PaymentMethod.{BACS, Card}
 import uk.gov.hmrc.selfassessmentrefundfrontend.pages.HowYouWillGetYourRefundPageTesting
 import uk.gov.hmrc.selfassessmentrefundfrontend.testdata.TdAll
+import uk.gov.hmrc.selfassessmentrefundfrontend.testdata.TdSupport.FakeRequestOps
+
+import scala.concurrent.Future
 
 class HowYouWillGetYourRefundControllerSpec extends ItSpec with HowYouWillGetYourRefundPageTesting {
 
@@ -99,4 +104,29 @@ class HowYouWillGetYourRefundControllerSpec extends ItSpec with HowYouWillGetYou
       stubBackendBusinessJourney()
     }
 
+}
+
+class HowYouWillGetYourRefundControllerAISDisabledSpec extends ItSpec {
+
+  override lazy val configOverrides: Map[String, Any] = Map(
+    "features.ais" -> false
+  )
+
+  val controller = app.injector.instanceOf[HowYouWillGetYourRefundController]
+
+  "GET /how-you-will-get-the-refund-sign-into-your-bank" when {
+
+    val fakeRequest = FakeRequest().withSessionId().withAuthToken()
+
+    "called" should {
+
+      "return NotImplemented" in {
+        stubBackendJourneyId()
+
+        val result: Future[Result] = controller.onPageLoadAis(fakeRequest)
+
+        status(result) shouldBe Status.NOT_IMPLEMENTED
+      }
+    }
+  }
 }

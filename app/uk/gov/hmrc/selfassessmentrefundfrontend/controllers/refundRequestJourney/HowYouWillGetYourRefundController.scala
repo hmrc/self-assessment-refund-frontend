@@ -16,24 +16,26 @@
 
 package uk.gov.hmrc.selfassessmentrefundfrontend.controllers.refundRequestJourney
 
-import javax.inject.{Inject, Singleton}
 import play.api.i18n.I18nSupport
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.auth.core.{AuthConnector, AuthorisedFunctions}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 import uk.gov.hmrc.selfassessmentrefundfrontend.config.AppConfig
 import uk.gov.hmrc.selfassessmentrefundfrontend.controllers.action.Actions
-import uk.gov.hmrc.selfassessmentrefundfrontend.views.html.refundrequestjourney.HowYouWillGetYourRefundPage
 import uk.gov.hmrc.selfassessmentrefundfrontend.controllers.refundRequestJourney
+import uk.gov.hmrc.selfassessmentrefundfrontend.views.html.refundrequestjourney.{HowYouWillGetYourRefundAISPage, HowYouWillGetYourRefundPage}
+
+import javax.inject.{Inject, Singleton}
 
 @Singleton
 class HowYouWillGetYourRefundController @Inject() (
-  i18n:                        I18nSupport,
-  howYouWillGetYourRefundPage: HowYouWillGetYourRefundPage,
-  val authConnector:           AuthConnector,
-  actions:                     Actions,
-  mcc:                         MessagesControllerComponents,
-  appConfig:                   AppConfig
+  i18n:                           I18nSupport,
+  howYouWillGetYourRefundPage:    HowYouWillGetYourRefundPage,
+  howYouWillGetYourRefundAISPage: HowYouWillGetYourRefundAISPage,
+  val authConnector:              AuthConnector,
+  actions:                        Actions,
+  mcc:                            MessagesControllerComponents,
+  appConfig:                      AppConfig
 ) extends FrontendController(mcc)
     with AuthorisedFunctions {
 
@@ -51,9 +53,17 @@ class HowYouWillGetYourRefundController @Inject() (
     Redirect(refundRequestJourney.routes.AccountTypeController.getAccountType)
   }
 
-  val onPageLoadAis: Action[AnyContent] = actions.authenticatedRefundJourneyAction { _ =>
+  val onPageLoadAis: Action[AnyContent] = actions.authenticatedRefundJourneyAction { implicit request =>
     if (appConfig.aisEnabled) {
-      Ok("how-you-will-get-the-refund-sign-into-your-bank")
+      Ok(howYouWillGetYourRefundAISPage())
+    } else {
+      NotImplemented
+    }
+  }
+
+  val onSubmitAis: Action[AnyContent] = actions.authenticatedRefundJourneyAction { _ =>
+    if (appConfig.aisEnabled) {
+      Redirect(refundRequestJourney.routes.OpenBankingAISController.get.url)
     } else {
       NotImplemented
     }
