@@ -16,16 +16,40 @@
 
 package support.stubbing
 
+import com.github.tomakehurst.wiremock.client.WireMock._
 import com.github.tomakehurst.wiremock.stubbing.StubMapping
 import support.stubbing.WireMockHelpers.stubForPostWithResponseBody
 
 object OpenBankingAISStub:
 
+  val createJourneyUrl = "/open-banking-ais/journey"
+
   def stubOpenBankingAisCreateJourney(): StubMapping =
-    stubForPostWithResponseBody("/open-banking-ais/journey", createJourneyResponse)
+    stubForPostWithResponseBody(createJourneyUrl, createJourneyResponse)
 
   private val createJourneyResponse: String =
     """{
       |  "journeyId": "123-456",
       |  "nextUrl": "/next-url"
       |}""".stripMargin
+
+  def validateOpenBankingAisCreateJourneyCalled(): Unit =
+    verify(
+      exactly(1),
+      postRequestedFor(urlPathEqualTo(createJourneyUrl))
+        .withRequestBody(
+          equalToJson(
+            s"""{
+               |  "journeySpecificData": {
+               |    "origin": "ITSA",
+               |    "nino": "AA111111A",
+               |    "amount": {
+               |      "fullFromVC": 123,
+               |      "totalCreditAvailableForRepayment": 123,
+               |      "unallocatedCredit": 45
+               |    }
+               |  }
+               |}""".stripMargin
+          )
+        )
+    )

@@ -49,6 +49,8 @@ class OpenBankingAISControllerSpec extends ItSpec {
         val result: Future[Result] = controller.get(fakeRequest)
         status(result) shouldBe Status.SEE_OTHER
         redirectLocation(result) shouldBe Some("/next-url")
+
+        OpenBankingAISStub.validateOpenBankingAisCreateJourneyCalled()
       }
     }
   }
