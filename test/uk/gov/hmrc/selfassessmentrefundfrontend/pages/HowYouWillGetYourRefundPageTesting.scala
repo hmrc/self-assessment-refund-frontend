@@ -75,3 +75,26 @@ trait HowYouWillGetYourRefundPageTesting extends PageContentTesting {
 
   }
 }
+
+trait HowYouWillGetYourRefundAISPageTesting extends PageContentTesting {
+
+  def checkPageContent(doc: Document): Unit = {
+
+    doc.checkHasBackLinkWithUrl("#")
+
+    doc.checkHasParagraphs(
+      List(
+        "Where possible, we send refunds back to the card you used to pay your self-assessment bill.",
+        "Sometimes we cannot do this, for example if your card has expired or been cancelled.",
+        "To make sure we can pay your refund, we’ll ask you to choose your bank account. You’ll sign in to your own bank to confirm it.",
+        "To keep refunds secure, the account must be in your own name."
+      )
+    )
+
+    doc.checkHasFormActionAsContinueButton(
+      uk.gov.hmrc.selfassessmentrefundfrontend.controllers.refundRequestJourney.routes.HowYouWillGetYourRefundController.onSubmitAis
+    )
+
+  }
+
+}
