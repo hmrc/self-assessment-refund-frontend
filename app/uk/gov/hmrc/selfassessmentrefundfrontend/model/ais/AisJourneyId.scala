@@ -16,10 +16,9 @@
 
 package uk.gov.hmrc.selfassessmentrefundfrontend.model.ais
 
-import play.api.libs.functional.syntax.toInvariantFunctorOps
-import play.api.libs.json.Format
+import play.api.libs.json.{Format, Json}
 
-final case class AisJourneyId(value: String)
+final case class AisJourneyId(value: String) extends AnyVal
 
 object AisJourneyId:
-  given format: Format[AisJourneyId] = summon[Format[String]].inmap(AisJourneyId(_), _.value)
+  given format: Format[AisJourneyId] = Json.valueFormat

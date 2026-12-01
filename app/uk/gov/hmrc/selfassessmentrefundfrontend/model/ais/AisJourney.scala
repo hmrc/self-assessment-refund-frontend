@@ -22,10 +22,10 @@ import uk.gov.hmrc.selfassessmentrefundfrontend.model.customer.Nino
 
 // TODO: Add fields as needed, must align with ItsaRefundJsd in open-banking-ais
 final case class AisJourney(
-  origin: String = "ITSA",
   nino:   Nino,
-  amount: Amount
+  amount: Amount,
   // nrsWebpage:        String // TODO: Will be needed, but what page do we capture?
+  origin: String = "ITSA"
 )
 
 object AisJourney:

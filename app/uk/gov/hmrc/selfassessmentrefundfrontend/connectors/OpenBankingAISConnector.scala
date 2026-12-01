@@ -24,6 +24,7 @@ import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
 import uk.gov.hmrc.selfassessmentrefundfrontend.config.AppConfig
 import uk.gov.hmrc.selfassessmentrefundfrontend.model.ais.{CreateJourneyRequest, CreateJourneyResponse}
 
+import java.net.URL
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -33,10 +34,12 @@ class OpenBankingAISConnector @Inject() (
   http:      HttpClientV2
 ):
 
+  private val createJourneyUrl: URL = url"${appConfig.openBankingAisCreateJourneyUrl}"
+
   def createJourney(
     createJourneyRequest: CreateJourneyRequest
   )(using HeaderCarrier, ExecutionContext): Future[CreateJourneyResponse] =
     http
-      .post(url"${appConfig.openBankingAisCreateJourneyUrl}")
+      .post(createJourneyUrl)
       .withBody(Json.toJson(createJourneyRequest))
       .execute[CreateJourneyResponse]
