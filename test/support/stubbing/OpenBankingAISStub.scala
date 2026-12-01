@@ -43,11 +43,7 @@ object OpenBankingAISStub:
                |  "journeySpecificData": {
                |    "origin": "ITSA",
                |    "nino": "AA111111A",
-               |    "amount": {
-               |      "fullFromVC": 123,
-               |      "totalCreditAvailableForRepayment": 123,
-               |      "unallocatedCredit": 45
-               |    }
+               |    "amount": 123
                |  }
                |}""".stripMargin
           )

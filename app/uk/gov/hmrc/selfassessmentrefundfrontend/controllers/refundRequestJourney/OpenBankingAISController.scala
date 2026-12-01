@@ -46,7 +46,7 @@ class OpenBankingAISController @Inject() (
     if (appConfig.aisEnabled) {
       val createJourneyRequest = CreateJourneyRequest(
         AisJourney(
-          amount = request.journey.amount.getOrElse(throw RuntimeException("Amount missing")),
+          amount = request.journey.amount.getOrElse(throw RuntimeException("Amount missing")).repay,
           nino = request.journey.nino.getOrElse(throw RuntimeException("Nino missing"))
         )
       )
