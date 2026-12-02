@@ -22,19 +22,20 @@ import uk.gov.hmrc.auth.core.{AuthConnector, AuthorisedFunctions}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 import uk.gov.hmrc.selfassessmentrefundfrontend.config.AppConfig
 import uk.gov.hmrc.selfassessmentrefundfrontend.controllers.action.Actions
-import uk.gov.hmrc.selfassessmentrefundfrontend.views.html.refundrequestjourney.WeNeedBankDetailsPage
 import uk.gov.hmrc.selfassessmentrefundfrontend.controllers.refundRequestJourney
+import uk.gov.hmrc.selfassessmentrefundfrontend.views.html.refundrequestjourney.{WeNeedBankDetailsAisPage, WeNeedBankDetailsPage}
 
 import javax.inject.{Inject, Singleton}
 
 @Singleton
 class WeNeedBankDetailsController @Inject() (
-  i18n:                  I18nSupport,
-  weNeedBankDetailsPage: WeNeedBankDetailsPage,
-  val authConnector:     AuthConnector,
-  actions:               Actions,
-  mcc:                   MessagesControllerComponents,
-  appConfig:             AppConfig
+  i18n:                     I18nSupport,
+  weNeedBankDetailsPage:    WeNeedBankDetailsPage,
+  weNeedBankDetailsAisPage: WeNeedBankDetailsAisPage,
+  val authConnector:        AuthConnector,
+  actions:                  Actions,
+  mcc:                      MessagesControllerComponents,
+  appConfig:                AppConfig
 ) extends FrontendController(mcc)
     with AuthorisedFunctions {
 
@@ -54,7 +55,15 @@ class WeNeedBankDetailsController @Inject() (
 
   val onPageLoadAis: Action[AnyContent] = actions.authenticatedRefundJourneyAction { implicit request =>
     if (appConfig.aisEnabled) {
-      Ok("choose-bank-account-for-refund")
+      Ok(weNeedBankDetailsAisPage())
+    } else {
+      NotImplemented
+    }
+  }
+
+  val onSubmitAis: Action[AnyContent] = actions.authenticatedRefundJourneyAction { implicit request =>
+    if (appConfig.aisEnabled) {
+      Redirect(refundRequestJourney.routes.OpenBankingAISController.get.url)
     } else {
       NotImplemented
     }

@@ -25,7 +25,7 @@ import play.api.test.Helpers._
 import support.stubbing.AuthStub
 import support.{ItSpec, WireMockSupport}
 import uk.gov.hmrc.auth.core.{AffinityGroup, ConfidenceLevel}
-import uk.gov.hmrc.selfassessmentrefundfrontend.pages.WeNeedBankDetailsPageTesting
+import uk.gov.hmrc.selfassessmentrefundfrontend.pages.{WeNeedBankDetailsAisPageTesting, WeNeedBankDetailsPageTesting}
 import uk.gov.hmrc.selfassessmentrefundfrontend.testdata.TdSupport.FakeRequestOps
 
 import scala.concurrent.Future
@@ -136,6 +136,64 @@ class WeNeedBankDetailsControllerSpec
 
         status(result) shouldBe Status.SEE_OTHER
         redirectLocation(result) shouldBe Some("/request-a-self-assessment-refund/account-type")
+      }
+    }
+  }
+}
+
+class WeNeedBankDetailsAisControllerSpec
+    extends ItSpec
+    with GuiceOneAppPerSuite
+    with WireMockSupport
+    with WeNeedBankDetailsAisPageTesting {
+  that: TestSuite =>
+  private val bankDetailsController = app.injector.instanceOf[WeNeedBankDetailsController]
+
+  private val bankDetailsPageHeading = "Choose the bank account for your refund"
+
+  "GET /choose-bank-account-for-refund" when {
+
+    val fakeRequest = FakeRequest("GET", "/request-a-self-assessment-refund/choose-bank-account-for-refund")
+      .withSessionId()
+      .withAuthToken()
+
+    "called" should {
+
+      "display 'we need your bank details' page with correct content" in {
+
+        stubBackendJourneyId()
+        stubBackendPersonalJourney()
+
+        val result: Future[Result] = bankDetailsController.onPageLoadAis(fakeRequest)
+
+        result.checkPageIsDisplayed(
+          expectedHeading = bankDetailsPageHeading,
+          expectedServiceLink = "http://localhost:9092/manage-self-assessment/financials/money-in-your-account",
+          contentChecks = checkPageContent,
+          expectedStatus = Status.OK,
+          journey = "request"
+        )
+      }
+    }
+  }
+
+  "POST /choose-bank-account-for-refund" when {
+
+    val fakeRequest = FakeRequest("POST", "/request-a-self-assessment-refund/choose-bank-account-for-refund")
+      .withSessionId()
+      .withAuthToken()
+
+    "called" should {
+
+      "redirect to /request-a-self-assessment-refund/account-type" in {
+
+        AuthStub.authorise(AffinityGroup.Individual, ConfidenceLevel.L250)
+        stubBackendPersonalJourney()
+
+        val result: Future[Result] = bankDetailsController.onSubmitAis(fakeRequest)
+
+        status(result) shouldBe Status.SEE_OTHER
+        redirectLocation(result) shouldBe Some("/request-a-self-assessment-refund/open-banking-ais/go")
       }
     }
   }
