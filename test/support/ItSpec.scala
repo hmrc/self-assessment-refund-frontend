@@ -63,7 +63,8 @@ abstract class ItSpec
     "metrics.enabled"                                           -> false,
     "microservice.services.self-assessment-refund-backend.port" -> wireMockServer.port(),
     "microservice.services.auth.port"                           -> wireMockServer.port(),
-    "microservice.services.bank-account-reputation.port"        -> wireMockServer.port()
+    "microservice.services.bank-account-reputation.port"        -> wireMockServer.port(),
+    "microservice.services.open-banking-ais.port"               -> wireMockServer.port()
   ) ++ configOverrides
 
   protected lazy val configMapWithAuditing: Map[String, Any] = Map[String, Any](

@@ -82,6 +82,9 @@ class AppConfig @Inject() (config: Configuration, servicesConfig: ServicesConfig
 
   val barsBaseUrl: String = servicesConfig.baseUrl("bank-account-reputation")
 
+  val openBankingAisBaseUrl: String          = servicesConfig.baseUrl("open-banking-ais")
+  val openBankingAisCreateJourneyUrl: String = s"$openBankingAisBaseUrl/open-banking-ais/journey"
+
   lazy val feedbackFrontendUrl: String = servicesConfig.getString("urls.feedback-frontend")
   lazy val feedbackUrl                 = s"$feedbackFrontendUrl/feedback/self-assessment-refund"
 

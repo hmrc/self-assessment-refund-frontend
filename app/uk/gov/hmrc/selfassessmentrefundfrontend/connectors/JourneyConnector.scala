@@ -16,8 +16,6 @@
 
 package uk.gov.hmrc.selfassessmentrefundfrontend.connectors
 
-import cats.implicits.catsSyntaxEq
-import com.google.inject.{Inject, Singleton}
 import play.api.http.Status.OK
 import play.api.libs.json.Json
 import play.api.libs.ws.writeableOf_JsValue
@@ -30,6 +28,7 @@ import uk.gov.hmrc.selfassessmentrefundfrontend.model.start.StartRequest
 import uk.gov.hmrc.selfassessmentrefundfrontend.model.start.StartRequest.{StartRefund, ViewHistory}
 import uk.gov.hmrc.selfassessmentrefundfrontend.model.{PaymentMethod, ReplyURL}
 
+import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
@@ -85,7 +84,7 @@ class JourneyConnector @Inject() (servicesConfig: ServicesConfig, http: HttpClie
       .withBody(Json.toJson(value))
       .execute[HttpResponse]
       .map { response =>
-        if (response.status === OK) ()
+        if (response.status == OK) ()
         else sys.error(s"call to set journey failed with status ${response.status.toString}")
       }
   }

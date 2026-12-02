@@ -18,11 +18,16 @@ package uk.gov.hmrc.selfassessmentrefundfrontend.controllers.refundRequestJourne
 
 import com.github.tomakehurst.wiremock.stubbing.StubMapping
 import play.api.http.Status
+import play.api.mvc.Result
+import play.api.test.FakeRequest
 import play.api.test.Helpers._
 import support.ItSpec
 import uk.gov.hmrc.selfassessmentrefundfrontend.model.PaymentMethod.{BACS, Card}
-import uk.gov.hmrc.selfassessmentrefundfrontend.pages.HowYouWillGetYourRefundPageTesting
+import uk.gov.hmrc.selfassessmentrefundfrontend.pages.{HowYouWillGetYourRefundAISPageTesting, HowYouWillGetYourRefundPageTesting}
 import uk.gov.hmrc.selfassessmentrefundfrontend.testdata.TdAll
+import uk.gov.hmrc.selfassessmentrefundfrontend.testdata.TdSupport.FakeRequestOps
+
+import scala.concurrent.Future
 
 class HowYouWillGetYourRefundControllerSpec extends ItSpec with HowYouWillGetYourRefundPageTesting {
 
@@ -55,6 +60,7 @@ class HowYouWillGetYourRefundControllerSpec extends ItSpec with HowYouWillGetYou
         )
       }
     }
+
     "called on 'onPageLoadAgent" should {
       "show 'How Your Client Will Get The Refund' page" in {
         setupStubsForShowRepayment(lastPaymentByCard = true)
@@ -80,12 +86,54 @@ class HowYouWillGetYourRefundControllerSpec extends ItSpec with HowYouWillGetYou
         )
       }
     }
+
     "called on 'onSubmit'" should {
       "redirect to /account-type" in {
         setupStubsForShowRepayment(lastPaymentByCard = true)
         val response = controller.onSubmit(TdAll.request)
         status(response) shouldBe Status.SEE_OTHER
         redirectLocation(response) shouldBe Some("/request-a-self-assessment-refund/account-type")
+      }
+    }
+
+    def setupStubsForShowRepayment(lastPaymentByCard: Boolean): StubMapping =
+      if (lastPaymentByCard) {
+        stubBackendLastPaymentMethod(Card)
+        stubBackendBusinessJourney(method = Some(Card))
+      } else {
+        stubBackendLastPaymentMethod(BACS)
+        stubBackendBusinessJourney()
+      }
+  }
+}
+
+class HowYouWillGetYourRefundControllerAISSpec extends ItSpec with HowYouWillGetYourRefundAISPageTesting {
+
+  val controller: HowYouWillGetYourRefundController =
+    fakeApplication().injector.instanceOf[HowYouWillGetYourRefundController]
+
+  "the How You Will Get Your Refund Controller" when {
+    "called on 'onPageLoadAis'" should {
+
+      "show 'How You Will Get Your Refund' page" in {
+        setupStubsForShowRepayment(lastPaymentByCard = true)
+        val response = controller.onPageLoadAis(TdAll.request)
+        response.checkPageIsDisplayed(
+          expectedHeading = "How you will get the refund",
+          expectedServiceLink = "http://localhost:9092/manage-self-assessment/financials/money-in-your-account",
+          contentChecks = checkPageContent,
+          expectedStatus = Status.OK,
+          journey = "request"
+        )
+      }
+    }
+
+    "call on 'onSubmitAis'" should {
+      "redirect to /open-banking-ais/go" in {
+        setupStubsForShowRepayment(lastPaymentByCard = true)
+        val response = controller.onSubmitAis(TdAll.request)
+        status(response) shouldBe Status.SEE_OTHER
+        redirectLocation(response) shouldBe Some("/request-a-self-assessment-refund/open-banking-ais/go")
       }
     }
   }
@@ -98,5 +146,29 @@ class HowYouWillGetYourRefundControllerSpec extends ItSpec with HowYouWillGetYou
       stubBackendLastPaymentMethod(BACS)
       stubBackendBusinessJourney()
     }
+}
 
+class HowYouWillGetYourRefundControllerAISDisabledSpec extends ItSpec {
+
+  override lazy val configOverrides: Map[String, Any] = Map(
+    "features.ais" -> false
+  )
+
+  val controller = app.injector.instanceOf[HowYouWillGetYourRefundController]
+
+  "GET /how-you-will-get-the-refund-sign-into-your-bank" when {
+
+    val fakeRequest = FakeRequest().withSessionId().withAuthToken()
+
+    "called" should {
+
+      "return NotImplemented" in {
+        stubBackendJourneyId()
+
+        val result: Future[Result] = controller.onPageLoadAis(fakeRequest)
+
+        status(result) shouldBe Status.NOT_IMPLEMENTED
+      }
+    }
+  }
 }

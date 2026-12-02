@@ -184,6 +184,16 @@ function setupConditionalControls(panel) {
         }));
     }
 
+    if (currentPageIs('/request-a-self-assessment-refund/how-you-will-receive-the-refund')) {
+        overrideQuickSubmitText(panel, 'Continue with AIS Journey');
+
+        panel.appendChild(document.createElement('br'));
+        panel.appendChild(createQuickButton('barsJourney', 'BARS Journey', () => {
+            document.getElementById('bankDetailsMethod-2').checked = true;
+            clickContinue();
+        }));
+    }
+
     if (currentPageIs('/request-a-self-assessment-refund/account-type')) {
         overrideQuickSubmitText(panel, 'Personal Account');
 
@@ -328,6 +338,19 @@ const refundAmountPage = () => {
     }
 };
 
+const hmrcUsesEcospendPage = () => {
+    if (currentPageIs('/request-a-self-assessment-refund/hmrc-uses-ecospend')) {
+        clickContinue();
+    }
+};
+
+const howYouWillReceivedTheRefundPage = () => {
+    if (currentPageIs('/request-a-self-assessment-refund/how-you-will-receive-the-refund')) {
+        document.getElementById('bankDetailsMethod').checked = true;
+        clickContinue();
+    }
+};
+
 const weNeedYourClientsBankDetails = () => {
     if (currentPageIs('/request-a-self-assessment-refund/we-need-your-clients-bank-details')) {
         clickContinue();
@@ -379,6 +402,8 @@ function continueJourney() {
 
     testOnlyStartPage();
     refundAmountPage();
+    hmrcUsesEcospendPage();
+    howYouWillReceivedTheRefundPage();
     weNeedYourClientsBankDetails();
     weNeedToGetYourBankDetails();
     accountDetailsType();
