@@ -198,3 +198,44 @@ class WeNeedBankDetailsAisControllerSpec
     }
   }
 }
+
+class WeNeedBankDetailsControllerAISDisabledSpec extends ItSpec {
+
+  override lazy val configOverrides: Map[String, Any] = Map(
+    "features.ais" -> false
+  )
+
+  val controller = app.injector.instanceOf[WeNeedBankDetailsController]
+
+  "GET /choose-bank-account-for-refund" when {
+
+    val fakeRequest = FakeRequest().withSessionId().withAuthToken()
+
+    "called" should {
+
+      "return NotImplemented" in {
+        stubBackendJourneyId()
+
+        val result: Future[Result] = controller.onPageLoadAis(fakeRequest)
+
+        status(result) shouldBe Status.NOT_IMPLEMENTED
+      }
+    }
+  }
+
+  "POST /choose-bank-account-for-refund" when {
+
+    val fakeRequest = FakeRequest().withSessionId().withAuthToken()
+
+    "called" should {
+
+      "return NotImplemented" in {
+        stubBackendJourneyId()
+
+        val result: Future[Result] = controller.onSubmitAis(fakeRequest)
+
+        status(result) shouldBe Status.NOT_IMPLEMENTED
+      }
+    }
+  }
+}
