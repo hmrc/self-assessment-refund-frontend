@@ -54,6 +54,7 @@ function setup() {
 function setupConditionalControls(panel) {
     if (currentPageIs('/self-assessment-refund/test-only/start-journey')) {
         overrideQuickSubmitText(panel, 'Quick Submit (CARD)');
+
         panel.appendChild(document.createElement('br'));
         panel.appendChild(createQuickButton('bacsQuickSubmit', 'Quick Submit (BACS)', () => {
             document.getElementById('lastPaymentMethod').value = 'BACS';
@@ -77,6 +78,22 @@ function setupConditionalControls(panel) {
             document.getElementById('confidenceLevel').value = "250";
 
             document.getElementById('nino').value = CARD_NINO;
+
+            document.getElementById('enrolment[0].name').value = "";
+            document.getElementById('input-0-0-name').value = "";
+            document.getElementById('input-0-0-value').value = "";
+
+            clickContinue();
+        }));
+
+        panel.appendChild(document.createElement('br'));
+        panel.appendChild(createQuickButton('indvQuickSubmitBacs', 'Quick Submit (Individual @ 250, BACS)', () => {
+            // Auth Setup - Individual w/ NINO @ 50 CL
+            document.getElementById('affinityGroupSelect').value = "Individual";
+
+            document.getElementById('confidenceLevel').value = "250";
+
+            document.getElementById('nino').value = BACS_NINO;
 
             document.getElementById('enrolment[0].name').value = "";
             document.getElementById('input-0-0-name').value = "";
@@ -363,6 +380,12 @@ const weNeedToGetYourBankDetails = () => {
     }
 };
 
+const chooseTheBankAccountForRefund = () => {
+    if (currentPageIs('/request-a-self-assessment-refund/choose-bank-account-for-refund')) {
+        clickContinue();
+    }
+};
+
 const accountDetailsType = () => {
     if (currentPageIs('/request-a-self-assessment-refund/account-type')) {
         document.getElementById('accountType-2').checked = true; // Select Personal Account types
@@ -406,6 +429,7 @@ function continueJourney() {
     howYouWillReceivedTheRefundPage();
     weNeedYourClientsBankDetails();
     weNeedToGetYourBankDetails();
+    chooseTheBankAccountForRefund();
     accountDetailsType();
     enterBankDetails();
     checkYourDetails();

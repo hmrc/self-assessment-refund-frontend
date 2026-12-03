@@ -67,3 +67,24 @@ trait WeNeedBankDetailsPageTesting extends PageContentTesting {
     )
   }
 }
+
+trait WeNeedBankDetailsAisPageTesting extends PageContentTesting {
+
+  def checkPageContent(doc: Document): Unit = {
+
+    doc.checkHasBackLinkWithUrl("#")
+
+    doc.checkHasParagraphs(
+      List(
+        "You’ll sign in to your bank to confirm the account. You won’t need to enter your account number and sort code.",
+        "To keep your refund secure, your bank account must be in your own name."
+      )
+    )
+
+    doc.checkHasFormActionAsContinueButton(
+      uk.gov.hmrc.selfassessmentrefundfrontend.controllers.refundRequestJourney.routes.WeNeedBankDetailsController.onSubmitAis
+    )
+
+  }
+
+}

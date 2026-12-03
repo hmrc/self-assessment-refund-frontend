@@ -45,6 +45,10 @@ weNeedBankDetails.individual.message = To get a refund, you need to enter your o
 weNeedBankDetails.agent.title = We need your client’s bank details
 weNeedBankDetails.agent.message = To get a refund, you need to enter your client’s bank details.
 
+weNeedBankDetails.ais.title = Choose the bank account for your refund
+weNeedBankDetails.ais.message.1 = You’ll sign in to your bank to confirm the account. You won’t need to enter your account number and sort code.
+weNeedBankDetails.ais.message.2 = To keep your refund secure, your bank account must be in your own name.
+
 accountType.error.title = Error: Which type of bank account are you providing?
 accountType.title = Which type of bank account are you providing?
 accountType.heading = Which type of bank account are you providing?
