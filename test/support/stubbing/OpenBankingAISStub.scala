@@ -43,7 +43,8 @@ object OpenBankingAISStub:
                |  "journeySpecificData": {
                |    "origin": "ITSA",
                |    "nino": "AA111111A",
-               |    "amount": 123
+               |    "amount": 123,
+               |    "hasCardOnFile": "Yes"
                |  }
                |}""".stripMargin
           )

@@ -24,7 +24,8 @@ import uk.gov.hmrc.selfassessmentrefundfrontend.connectors.OpenBankingAISConnect
 import uk.gov.hmrc.selfassessmentrefundfrontend.controllers.action.Actions
 import uk.gov.hmrc.selfassessmentrefundfrontend.controllers.action.RequestSupport
 import uk.gov.hmrc.selfassessmentrefundfrontend.controllers.refundRequestJourney
-import uk.gov.hmrc.selfassessmentrefundfrontend.model.ais.{AisJourney, CreateJourneyRequest}
+import uk.gov.hmrc.selfassessmentrefundfrontend.model.PaymentMethod
+import uk.gov.hmrc.selfassessmentrefundfrontend.model.ais.{AisJourney, CreateJourneyRequest, HasCardOnFile}
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
@@ -47,7 +48,11 @@ class OpenBankingAISController @Inject() (
       val createJourneyRequest = CreateJourneyRequest(
         AisJourney(
           amount = request.journey.amount.getOrElse(throw RuntimeException("Amount missing")).repay,
-          nino = request.journey.nino.getOrElse(throw RuntimeException("Nino missing"))
+          nino = request.journey.nino.getOrElse(throw RuntimeException("Nino missing")),
+          hasCardOnFile = request.journey.paymentMethod match {
+            case Some(PaymentMethod.Card) => HasCardOnFile.Yes
+            case _                        => HasCardOnFile.No
+          }
         )
       )
 
