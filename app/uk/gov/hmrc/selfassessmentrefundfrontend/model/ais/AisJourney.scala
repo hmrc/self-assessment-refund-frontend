@@ -25,8 +25,8 @@ final case class AisJourney(
   nino:          Nino,
   amount:        BigDecimal,
   // nrsWebpage:        String // TODO: Will be needed, but what page do we capture?
-  origin:        String = "ITSA",
-  hasCardOnFile: HasCardOnFile
+  hasCardOnFile: HasCardOnFile,
+  origin:        String = "ITSA"
 )
 
 object AisJourney:
